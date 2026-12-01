@@ -1,6 +1,36 @@
+diff --git a/app/tools/sync-news.py b/app/tools/sync-news.py
+index 9d723ae..310bbcb 100644
 --- a/app/tools/sync-news.py
 +++ b/app/tools/sync-news.py
-@@ -196,9 +196,9 @@
+@@ -25,7 +25,7 @@ from lxml import etree, html
+ 
+ APP = Path(__file__).resolve().parents[1]
+ VN = ZoneInfo('Asia/Ho_Chi_Minh')
+-VFF = 'https://www.vff.org.vn/chuyen-muc/giai-quoc-gia/bong-da-nam-cac-giai-quoc-gia/'
++VFF = 'https://vff.org.vn/chuyen-muc/giai-quoc-gia/bong-da-nam-cac-giai-quoc-gia/'
+ SOURCES = (
+     ('bongdaplus', 'https://bongdaplus.vn/v-league', 'vl1'),
+     ('bongdaplus', 'https://bongdaplus.vn/hang-nhat-quoc-gia', 'vl2'),
+@@ -59,7 +59,7 @@ ARTICLE_PATH = {
+ HOSTS = {key:{urlsplit(url).hostname} for key,url,_ in SOURCES}
+ HOSTS['bongdaplus'].add('s27.bongdaplus.vn')
+ HOSTS['vtc'].add('www.vtcnews.vn')
+-HOSTS['vff'].add('vff.org.vn')
++HOSTS['vff'].add('www.vff.org.vn')
+ ALIASES = {
+     'HNO': ('Hà Nội FC','CLB Hà Nội','Hà Nội vs','Hà Nội gặp'),
+     'TCV': ('Thể Công','Viettel'), 'SLN': ('SLNA',), 'HAG': ('HAGL',),
+@@ -131,7 +131,8 @@ def article_url(source, value, base):
+         return None
+     # Preserve existing escapes so encoded and unencoded links share the same key.
+     path = quote(url.path,safe="/%:@!$&'()*+,;=")
+-    return urlunsplit(('https',url.netloc,path,'',''))
++    host = 'vff.org.vn' if source=='vff' else url.netloc
++    return urlunsplit(('https',host,path,'',''))
+ 
+ 
+ class SourceRedirect(HTTPRedirectHandler):
+@@ -196,9 +197,9 @@ def page(raw):
  
  
  def listing(source, url, raw):
@@ -12,28 +42,43 @@
              title = item.findtext('title','')
              context = page(('<div>'+item.findtext('description','')+'</div>').encode()).text_content()
              yield title,item.findtext('link',''),context,item.findtext('pubDate','')
-@@ -213,6 +213,20 @@
-         note = ' '.join(box.xpath('.//*[self::p or self::div][contains(@class,"desc") or contains(@class,"summ") or contains(@class,"excerpt")]//text()'))
-         when = box.xpath('.//time/@datetime|.//time/text()')
+@@ -215,6 +216,35 @@ def listing(source, url, raw):
          yield node.get('title') or node.text_content(),node.get('href'),note,' '.join(when)
+ 
+ 
++def vff_listing(url, cache):
++    rows = {}
++    methods = []
++    for address, method in ((url+'feed/', 'rss'), (url, 'html')):
++        try:
++            found = {}
++            for title, href, context, date in listing('vff', address, fetch(address, cache)):
++                link = article_url('vff', href, url)
++                if link and title.strip() and (method != 'rss' or parse_date(date)):
++                    found[link] = (title, link, context, date)
++        except (OSError, ValueError, HTTPException, etree.LxmlError):
++            continue
++        if found:
++            # Keep dated RSS entries within the section limit and add HTML-only articles.
++            for link, row in found.items():
++                rows.setdefault(link, row)
++            methods.append(method)
++    if not rows:
++        raise ValueError('Không đọc được bài hợp lệ từ chuyên mục hoặc RSS VFF')
++    return list(rows.values()), '+'.join(methods)
 +
 +
 +def source_listing(source, url, cache):
 +    if source == 'vff':
-+        rss_url = url + 'feed/'
-+        try:
-+            rows = [row for row in listing(source, rss_url, fetch(rss_url, cache))
-+                    if row[0].strip() and article_url(source, row[1], url) and parse_date(row[3])]
-+            if rows:
-+                return rows, 'rss'
-+        except (OSError, ValueError, HTTPException, etree.LxmlError):
-+            pass
++        return vff_listing(url, cache)
 +    rows = list(listing(source, url, fetch(url, cache)))
 +    return rows, 'rss' if url.endswith('.rss') else 'html'
- 
- 
++
++
  def article_metadata(raw):
-@@ -258,16 +272,16 @@
+     doc = page(raw)
+     props = doc.xpath('//meta[@property="article:published_time" or @name="pubdate" or @name="publishdate" or @itemprop="datePublished"]/@content')
+@@ -258,16 +288,16 @@ def run(path, cache, now):
      def scan(config):
          source,url,section = config
          try:
@@ -54,7 +99,7 @@
              results.setdefault(source,[]).append(error)
              accepted = set()
              for title,href,summary,raw_date in rows:
-@@ -292,6 +306,8 @@
+@@ -292,6 +322,8 @@ def run(path, cache, now):
                      continue
                  pending[link]=(source,title,leagues,ids,article_section,raw_date)
              section_checks[url]={'publisher':source,'found':len(accepted),'status':'unavailable' if error else 'ok'}
@@ -113,43 +158,65 @@
      '<ul class="news-grid">'+visible.slice(0,6).map(row=>newsArticle(row,true)).join('')+'</ul></section>'+
      (visible.length>6?'<section aria-labelledby="news-more-title"><h2 class="news-section-title" id="news-more-title">Đọc tiếp</h2>'+
        '<ul class="news-list">'+visible.slice(6).map(row=>newsArticle(row,false)).join('')+'</ul></section>':'')+
+diff --git a/app/tools/check-news.py b/app/tools/check-news.py
+index ca8debf..16aa524 100644
 --- a/app/tools/check-news.py
 +++ b/app/tools/check-news.py
-@@ -108,3 +108,37 @@
+@@ -35,7 +35,10 @@ payload=json.loads(stub.read_text().split('window.VPF_NEWS=',1)[1].rstrip().remo
+ assert set(payload['sources'])==publishers and len(publishers)==6 and len(payload['articles'])<=120
+ assert set(l for a in payload['articles'] for l in a['leagues'])=={'vl1','vl2','nc'}
+ assert max(Counter(a['source'] for a in payload['articles']).values())<=20
+-assert all(tool['article_url'](a['source'],a['url'],a['url'])==a['url'] for a in payload['articles'])
++for item in payload['articles']:
++    source, link = item['source'], item['url']
++    expected = link.replace('https://www.vff.org.vn/', 'https://vff.org.vn/', 1) if source=='vff' else link
++    assert tool['article_url'](source, link, link)==expected
+ 
+ url='https://znews.vn/bong-da-viet-nam.html'
+ domestic='https://bongdaplus.vn/bong-da-viet-nam'
+@@ -108,3 +111,45 @@ with TemporaryDirectory() as tmp:
      assert [a['url'] for a in json.loads(p.read_text())['articles']]==[canonical]
      assert canonical not in requested
  print('PASS · lọc nguồn, lịch đăng, giải/CLB, giữ tin khi nguồn lỗi và cô lập lỗi URL từng bài.')
 +
 +section = tool['VFF'] + 'giai-hang-nhat-quoc-gia-v-league-2/'
-+article = 'https://www.vff.org.vn/vong-9-hang-nhat/'
++older = 'https://vff.org.vn/vong-8-hang-nhat/'
++newer = 'https://vff.org.vn/vong-9-hang-nhat/'
++alias = older.replace('https://', 'https://www.', 1)
 +rss = f"""<rss version="2.0"><channel><item>
-+<title>Vòng 9 giải Hạng Nhất Quốc gia</title><link>{article}</link>
-+<pubDate>Fri, 27 Nov 2026 04:00:00 +0000</pubDate>
++<title>Vòng 8 giải Hạng Nhất Quốc gia</title><link>{alias}</link>
++<pubDate>Mon, 23 Nov 2026 04:00:00 +0000</pubDate>
 +</item></channel></rss>""".encode()
-+category = f'<a href="{article}"><h4 class="title">Vòng 9 giải Hạng Nhất Quốc gia</h4></a>'.encode()
++category = (f'<a href="{newer}"><h4 class="title">Vòng 9 giải Hạng Nhất Quốc gia</h4></a>'
++            f'<a href="{older}"><h4 class="title">Vòng 8 giải Hạng Nhất Quốc gia</h4></a>').encode()
 +logic['SOURCES'] = (('vff', section, 'vl2'),)
-+for payload in (rss, b'<html><body>Unavailable</body></html>', TimeoutError('RSS timeout')):
++for html_payload, rss_payload, expected in (
++    (category, rss, [newer, older]),
++    (category, b'<html><body>Unavailable</body></html>', [newer, older]),
++    (category, TimeoutError('RSS timeout'), [newer, older]),
++    (TimeoutError('HTML timeout'), rss, [older]),
++):
 +    calls = []
 +
 +    def fetch_vff(address, cache):
 +        calls.append(address)
-+        if address == section + 'feed/':
++        if address in (section, section + 'feed/'):
++            payload = html_payload if address==section else rss_payload
 +            if isinstance(payload, TimeoutError):
 +                raise payload
 +            return payload
-+        if address == section:
-+            return category
-+        assert address == article
-+        return detail.encode()
++        assert address in (older, newer)
++        return detail.replace('2026-11-27', '2026-11-23').encode() if address==older else detail.encode()
 +
 +    logic['fetch'] = fetch_vff
 +    with TemporaryDirectory() as tmp:
 +        p = Path(tmp)/'news-feed.json'
 +        assert tool['run'](p, None, now)
-+        row, = json.loads(p.read_text())['articles']
-+        assert row['url'] == article and row['leagues'] == ['vl2']
-+        if payload == rss:
-+            assert calls == [section + 'feed/'] and row['publishedAt'] == '2026-11-27T11:00:00+07:00'
-+        else:
-+            assert calls == [section + 'feed/', section, article]
-+print('PASS · RSS VFF, giờ đăng gốc, dự phòng HTML khi RSS lỗi.')
++        rows = json.loads(p.read_text())['articles']
++        assert [row['url'] for row in rows] == expected
++        assert all(row['leagues'] == ['vl2'] for row in rows)
++        if rss_payload == rss:
++            assert older not in calls and rows[-1]['publishedAt'] == '2026-11-23T11:00:00+07:00'
++        if newer in expected:
++            assert newer in calls and rows[0]['publishedAt'] == '2026-11-27T11:39:22+07:00'
++print('PASS · RSS VFF trả bài cũ, bổ sung bài từ HTML, giữ giờ đăng và gộp URL trùng giữa hai máy chủ.')
