@@ -1,8 +1,8 @@
 'use strict';
 
 // Release paths are immutable. Keep the immediately previous shell available during updates.
-const releaseId='95d1c6619dc889e68ff23e4b';
-const revision=Number('68');
+const releaseId='a0c4aef314357e0736f9c15f';
+const revision=Number('69');
 const appPrefix='vpf-app-'+new URL('./',self.location.href).pathname+':';
 const prefix=appPrefix+'directory:';
 const cacheName=prefix+releaseId;
