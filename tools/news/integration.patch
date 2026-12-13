@@ -32,7 +32,7 @@
  ALIASES = {
      'HNO': ('Hà Nội FC','CLB Hà Nội','Hà Nội vs','Hà Nội gặp'),
      'TCV': ('Thể Công','Viettel'), 'SLN': ('SLNA',), 'HAG': ('HAGL',),
-@@ -131,13 +136,15 @@
+@@ -131,23 +136,39 @@
          return None
      # Preserve existing escapes so encoded and unencoded links share the same key.
      path = quote(url.path,safe="/%:@!$&'()*+,;=")
@@ -49,8 +49,48 @@
 +                                    not {old.netloc, new.netloc}.issubset(VFF_HOSTS)):
              raise ValueError('Chuyển sang tên miền khác')
          return super().redirect_request(req,fp,code,msg,headers,newurl)
++
++
++def fetch_after_timeout(url, headers):
++    # The same public HTTPS URL, with a separate HTTP client and a bounded request.
++    command = ['curl', '--silent', '--show-error', '--fail', '--proto', '=https',
++               '--location', '--max-redirs', '0', '--connect-timeout', '5',
++               '--max-time', '12', '--max-filesize', '3000000']
++    for name, value in headers.items():
++        command.extend(['--header', f'{name}: {value}'])
++    result = subprocess.run([*command, '--', url], capture_output=True, timeout=14)
++    if result.returncode:
++        raise URLError(result.stderr.decode(errors='replace').strip())
++    return result.stdout
  
-@@ -196,9 +203,9 @@
+ 
+ def fetch(url, cache=None):
+     filename = cache/(hashlib.sha256(url.encode()).hexdigest()+'.html') if cache else None
+     if filename and filename.exists():
+         return filename.read_bytes()
+-    request = Request(url,headers={'User-Agent':'VPF-App-NguonTin/1.0','Accept-Encoding':'identity',
+-                                   'Cache-Control':'no-cache'})
++    headers = {'User-Agent': 'VPF-App-NguonTin/1.0', 'Accept-Encoding': 'identity',
++               'Cache-Control': 'no-cache'}
++    request = Request(url, headers=headers)
+     opener = build_opener(SourceRedirect())
+     for attempt in range(2):
+         try:
+@@ -159,6 +180,13 @@
+                          isinstance(getattr(error,'reason',error),TimeoutError))
+             if attempt or not transient:
+                 raise
++            if isinstance(getattr(error, 'reason', error), TimeoutError) and urlsplit(url).hostname in (
++                    *VFF_HOSTS, 'vnexpress.net'):
++                try:
++                    raw = fetch_after_timeout(url, headers)
++                except (OSError, subprocess.TimeoutExpired) as fallback:
++                    raise URLError(f'{error} | {fallback}') from fallback
++                break
+             sleep(1)
+     if len(raw)>3_000_000:
+         raise ValueError('Trang vượt giới hạn dung lượng')
+@@ -196,9 +224,9 @@
  
  
  def listing(source, url, raw):
@@ -62,7 +102,7 @@
              title = item.findtext('title','')
              context = page(('<div>'+item.findtext('description','')+'</div>').encode()).text_content()
              yield title,item.findtext('link',''),context,item.findtext('pubDate','')
-@@ -212,7 +219,71 @@
+@@ -212,7 +240,71 @@
          box = parents[-1] if parents else node.getparent()
          note = ' '.join(box.xpath('.//*[self::p or self::div][contains(@class,"desc") or contains(@class,"summ") or contains(@class,"excerpt")]//text()'))
          when = box.xpath('.//time/@datetime|.//time/text()')
@@ -135,7 +175,7 @@
  
  
  def article_metadata(raw):
-@@ -258,16 +329,16 @@
+@@ -258,16 +350,16 @@
      def scan(config):
          source,url,section = config
          try:
@@ -156,7 +196,7 @@
              results.setdefault(source,[]).append(error)
              accepted = set()
              for title,href,summary,raw_date in rows:
-@@ -287,11 +358,15 @@
+@@ -287,11 +379,15 @@
                  accepted.add(link)
                  if link in items:
                      sources_with_cached_articles.add(source)
@@ -237,7 +277,7 @@
  
  url='https://znews.vn/bong-da-viet-nam.html'
  domestic='https://bongdaplus.vn/bong-da-viet-nam'
-@@ -108,3 +111,93 @@
+@@ -108,3 +111,104 @@
      assert [a['url'] for a in json.loads(p.read_text())['articles']]==[canonical]
      assert canonical not in requested
  print('PASS · lọc nguồn, lịch đăng, giải/CLB, giữ tin khi nguồn lỗi và cô lập lỗi URL từng bài.')
@@ -331,3 +371,14 @@
 +assert list(tool['listing']('vtc', vtc, card)) == [
 +    ('Kết quả vòng 9 V.League', '/ket-qua-v-league-ar123.html', 'Tỷ số và diễn biến', '')]
 +print('PASS · RSS VTC và VnExpress, HTML VTC, nguồn VFF có www và bài đổi tiêu đề.')
++
++from unittest.mock import Mock, patch
++
++reader = Mock()
++reader.open.side_effect = TimeoutError('Trang không trả lời')
++client = Mock(return_value=rss)
++with patch.dict(logic, {'build_opener': Mock(return_value=reader), 'fetch_after_timeout': client}):
++    assert tool['fetch'](tool['VNEXPRESS_RSS']) == rss
++    assert client.call_args.args[0] == tool['VNEXPRESS_RSS']
++    assert reader.open.call_count == 1
++print('PASS · Dùng trình khách HTTP dự phòng khi VnExpress hết thời gian chờ.')
