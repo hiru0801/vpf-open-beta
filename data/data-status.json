@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "mode": "sync",
-  "state": "delayed",
-  "lastSuccessfulCheckAt": "2026-12-12T20:36:37.208+07:00",
-  "lastHighlightCheckAt": "2026-12-12T20:36:37.208+07:00",
+  "state": "ok",
+  "lastSuccessfulCheckAt": "2026-12-13T16:33:20.054+07:00",
+  "lastHighlightCheckAt": "2026-12-13T16:33:20.054+07:00",
   "pendingReview": 0
 }
