@@ -5,14 +5,14 @@ CALSCALE:GREGORIAN
 X-WR-CALNAME:VPF · Long An
 BEGIN:VEVENT
 UID:vl2-13-LAN-BEC-2026-27@vpf-app.local
-DTSTAMP:20261126T043000Z
-SEQUENCE:1
+DTSTAMP:20261216T103217Z
+SEQUENCE:2
 DTSTART:20261219T083000Z
 DTEND:20261219T103000Z
 SUMMARY:Long An – Becamex TP. Hồ Chí Minh
-LOCATION:Long An
-DESCRIPTION:V.League 2\nhttps://vpf.vn/match/long-an-vs-becamex-tp-ho-chi-m
- inh/
+LOCATION:Tây Ninh 2
+DESCRIPTION:V.League 2\nhttps://vpf.vn/season/hang-nhat-quoc-gia-2027/?acti
+ on=calendar&pagejs=1
 STATUS:CONFIRMED
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -22,15 +22,14 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:vl2-14-LAN-HYE-2026-27@vpf-app.local
-DTSTAMP:20261126T043000Z
-SEQUENCE:1
+DTSTAMP:20261216T103217Z
+SEQUENCE:2
 DTSTART:20270108T083000Z
 DTEND:20270108T103000Z
 SUMMARY:Long An – Hưng Yên
-LOCATION:
-DESCRIPTION:V.League 2\nhttps://vpf.vn/wp-content/uploads/2026/11/2026-11-2
- 1-TB-296-Thong-bao-vv-dieu-chinh-Ke-hoach-thi-dau-va-ban-hanh-Lich-thi-dau
- -GD-2-cac-giai-BDCN-QG-2026-27.pdf#page=6
+LOCATION:Tây Ninh 2
+DESCRIPTION:V.League 2\nhttps://vpf.vn/season/hang-nhat-quoc-gia-2027/?acti
+ on=calendar&pagejs=1
 STATUS:CONFIRMED
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -58,15 +57,14 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:vl2-16-LAN-TPH-2026-27@vpf-app.local
-DTSTAMP:20261126T043000Z
-SEQUENCE:1
+DTSTAMP:20261216T103217Z
+SEQUENCE:2
 DTSTART:20270123T083000Z
 DTEND:20270123T103000Z
 SUMMARY:Long An – TP. Hồ Chí Minh
-LOCATION:
-DESCRIPTION:V.League 2\nhttps://vpf.vn/wp-content/uploads/2026/11/2026-11-2
- 1-TB-296-Thong-bao-vv-dieu-chinh-Ke-hoach-thi-dau-va-ban-hanh-Lich-thi-dau
- -GD-2-cac-giai-BDCN-QG-2026-27.pdf#page=6
+LOCATION:Tây Ninh 2
+DESCRIPTION:V.League 2\nhttps://vpf.vn/season/hang-nhat-quoc-gia-2027/?acti
+ on=calendar&pagejs=1
 STATUS:CONFIRMED
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -94,15 +92,14 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:vl2-18-LAN-HUE-2026-27@vpf-app.local
-DTSTAMP:20261126T043000Z
-SEQUENCE:1
+DTSTAMP:20261216T103217Z
+SEQUENCE:2
 DTSTART:20270227T083000Z
 DTEND:20270227T103000Z
 SUMMARY:Long An – Huế
-LOCATION:
-DESCRIPTION:V.League 2\nhttps://vpf.vn/wp-content/uploads/2026/11/2026-11-2
- 1-TB-296-Thong-bao-vv-dieu-chinh-Ke-hoach-thi-dau-va-ban-hanh-Lich-thi-dau
- -GD-2-cac-giai-BDCN-QG-2026-27.pdf#page=7
+LOCATION:Tây Ninh 2
+DESCRIPTION:V.League 2\nhttps://vpf.vn/season/hang-nhat-quoc-gia-2027/?acti
+ on=calendar&pagejs=1
 STATUS:CONFIRMED
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -112,15 +109,14 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:vl2-19-LAN-XPT-2026-27@vpf-app.local
-DTSTAMP:20261126T043000Z
-SEQUENCE:1
+DTSTAMP:20261216T103217Z
+SEQUENCE:2
 DTSTART:20270307T083000Z
 DTEND:20270307T103000Z
 SUMMARY:Long An – Xuân Thiện Phú Thọ
-LOCATION:
-DESCRIPTION:V.League 2\nhttps://vpf.vn/wp-content/uploads/2026/11/2026-11-2
- 1-TB-296-Thong-bao-vv-dieu-chinh-Ke-hoach-thi-dau-va-ban-hanh-Lich-thi-dau
- -GD-2-cac-giai-BDCN-QG-2026-27.pdf#page=7
+LOCATION:Tây Ninh 2
+DESCRIPTION:V.League 2\nhttps://vpf.vn/season/hang-nhat-quoc-gia-2027/?acti
+ on=calendar&pagejs=1
 STATUS:CONFIRMED
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -148,15 +144,14 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:vl2-21-LAN-QNU-2026-27@vpf-app.local
-DTSTAMP:20261126T043000Z
-SEQUENCE:1
+DTSTAMP:20261216T103217Z
+SEQUENCE:2
 DTSTART:20270319T083000Z
 DTEND:20270319T103000Z
 SUMMARY:Long An – Quy Nhơn United
-LOCATION:
-DESCRIPTION:V.League 2\nhttps://vpf.vn/wp-content/uploads/2026/11/2026-11-2
- 1-TB-296-Thong-bao-vv-dieu-chinh-Ke-hoach-thi-dau-va-ban-hanh-Lich-thi-dau
- -GD-2-cac-giai-BDCN-QG-2026-27.pdf#page=7
+LOCATION:Tây Ninh 2
+DESCRIPTION:V.League 2\nhttps://vpf.vn/season/hang-nhat-quoc-gia-2027/?acti
+ on=calendar&pagejs=1
 STATUS:CONFIRMED
 BEGIN:VALARM
 ACTION:DISPLAY

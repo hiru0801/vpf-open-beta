@@ -5,14 +5,14 @@ CALSCALE:GREGORIAN
 X-WR-CALNAME:VPF · Becamex TP. Hồ Chí Minh
 BEGIN:VEVENT
 UID:vl2-13-LAN-BEC-2026-27@vpf-app.local
-DTSTAMP:20261126T043000Z
-SEQUENCE:1
+DTSTAMP:20261216T103217Z
+SEQUENCE:2
 DTSTART:20261219T083000Z
 DTEND:20261219T103000Z
 SUMMARY:Long An – Becamex TP. Hồ Chí Minh
-LOCATION:Long An
-DESCRIPTION:V.League 2\nhttps://vpf.vn/match/long-an-vs-becamex-tp-ho-chi-m
- inh/
+LOCATION:Tây Ninh 2
+DESCRIPTION:V.League 2\nhttps://vpf.vn/season/hang-nhat-quoc-gia-2027/?acti
+ on=calendar&pagejs=1
 STATUS:CONFIRMED
 BEGIN:VALARM
 ACTION:DISPLAY
